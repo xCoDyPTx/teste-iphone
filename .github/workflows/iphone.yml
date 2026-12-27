@@ -14,7 +14,7 @@ concurrency: iphone
 jobs:
   instalar:
     runs-on: macos-15-intel
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Preparar o Appium
@@ -38,7 +38,7 @@ jobs:
           URL_A_TESTAR: ${{ inputs.url }}
           NOME: teste
         run: |
-          appium --log-level warn > appium.log 2>&1 &
+          appium --log-level warn --keep-alive-timeout 2000 > appium.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4723/status && break; sleep 2; done
           node instalar.mjs || { tail -60 appium.log; exit 1; }
       - name: Guardar as capturas

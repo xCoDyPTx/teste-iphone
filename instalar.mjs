@@ -13,11 +13,11 @@ const registo = { url, passos: [] }
 const guarda = () => writeFileSync(`${pasta}/registo.json`, JSON.stringify(registo, null, 2))
 
 const d = await remote({
-  hostname: '127.0.0.1', port: 4723, logLevel: 'warn', connectionRetryTimeout: 900000, connectionRetryCount: 1,
+  hostname: '127.0.0.1', port: 4723, logLevel: 'warn', connectionRetryTimeout: 1800000, connectionRetryCount: 0,
   capabilities: {
     platformName: 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': process.env.UDID,
     'appium:bundleId': SAFARI, 'appium:noReset': true, 'appium:newCommandTimeout': 600,
-    'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:simulatorStartupTimeout': 600000,
+    'appium:wdaLaunchTimeout': 1500000, 'appium:wdaConnectionTimeout': 1500000, 'appium:simulatorStartupTimeout': 600000,
   },
 })
 
