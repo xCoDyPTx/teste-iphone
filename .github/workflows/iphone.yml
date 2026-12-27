@@ -49,6 +49,11 @@ jobs:
           [[ "$PASTA" =~ ^[a-z0-9-]+$ ]] || PASTA=teste
           mkdir -p /tmp/r && cp -R resultados/teste /tmp/r/ 2>/dev/null || true
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git fetch origin resultados && git checkout -f resultados || { git checkout --orphan resultados; git rm -rfq .; }
+          git clean -fdxq resultados
+          if git ls-remote --exit-code origin refs/heads/resultados >/dev/null; then
+            git fetch origin resultados && git checkout -f -B resultados FETCH_HEAD
+          else
+            git checkout --orphan resultados && git rm -rfq .
+          fi
           rm -rf "resultados/$PASTA"; mkdir -p "resultados/$PASTA"; cp -R /tmp/r/teste/. "resultados/$PASTA/"
           git add resultados && git commit -m "Resultados: $PASTA" && git push origin resultados

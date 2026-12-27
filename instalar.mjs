@@ -38,6 +38,9 @@ async function toca(p, ms = 15000) {
 async function existe(p, ms = 3000) {
   try { await (await pred(p)).waitForExist({ timeout: ms }); return true } catch { return false }
 }
+const DO_IPHONE = new Set(['Maps', 'Calendar', 'Photos', 'Reminders', 'News', 'Health', 'Wallet', 'Settings', 'Fitness', 'Watch', 'Contacts', 'Files', 'Preview',
+  'Utilities', 'WebDriverAgentRunner-Runner', 'Passwords', 'Shortcuts', 'Safari', 'Messages', 'Games', 'Camera', 'Clock', 'Weather', 'Notes', 'Tips', 'Freeform', 'Journal'])
+const limpo = x => String(x || '').replace(/[\u200e\u200f]/g, '').trim()
 async function icones() {
   await d.updateSettings({ defaultActiveApplication: SPRING })
   const l = await d.$$('-ios class chain:**/XCUIElementTypeIcon')
@@ -50,7 +53,7 @@ try {
   await d.execute('mobile: pressButton', { name: 'home' }); await espera(2000)
   const antes = await icones()
   await d.updateSettings({ defaultActiveApplication: 'auto' })
-  await d.execute('mobile: deepLink', { url, bundleId: SAFARI }); await espera(20000)
+  await d.execute('mobile: deepLink', { url, bundleId: SAFARI }); await espera(45000)
   for (const b of ['Continue', 'Not Now', 'Close']) if (await existe(`type == "XCUIElementTypeButton" AND label == "${b}"`, 1500)) await toca(`type == "XCUIElementTypeButton" AND label == "${b}"`)
   await foto('safari')
 
@@ -73,7 +76,7 @@ try {
   await d.execute('mobile: pressButton', { name: 'home' }); await espera(3000)
   registo.iconeNovo = []
   for (let i = 0; i < 15 && !registo.iconeNovo.length; i++) {
-    registo.iconeNovo = (await icones()).filter(x => x && !antes.includes(x))
+    registo.iconeNovo = (await icones()).filter(x => limpo(x) && !antes.includes(x) && !DO_IPHONE.has(limpo(x)))
     if (!registo.iconeNovo.length) await espera(3000)
   }
   await foto('ecra-principal')
@@ -84,6 +87,7 @@ try {
   await d.updateSettings({ defaultActiveApplication: 'auto' })
   await foto('app-aberta')
   registo.appAberta = await d.execute('mobile: activeAppInfo').catch(() => null)
+  if (registo.appAberta?.bundleId === SPRING) throw new Error('Tocou-se no ícone e a app não abriu')
   const botoes = await d.$$('-ios class chain:**/XCUIElementTypeButton')
   registo.botoes = []
   for (const b of botoes.slice(0, 30)) registo.botoes.push(await b.getAttribute('label'))
