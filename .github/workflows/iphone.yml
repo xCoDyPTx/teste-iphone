@@ -1,0 +1,54 @@
+name: iPhone
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Endereço https a instalar
+        required: true
+      nome:
+        description: Nome da pasta de resultados
+        default: teste
+permissions:
+  contents: write
+concurrency: iphone
+jobs:
+  instalar:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar o Appium
+        run: |
+          npm install --no-audit --no-fund
+          npm install -g appium@2
+          appium driver install xcuitest@9
+      - name: Ligar o iPhone
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices']; l=[]
+          for k,v in d.items():
+              m=re.search(r'iOS-(\d+)-(\d+)',k)
+              if m: l+=[((int(m[1]),int(m[2])),x['name'],x['udid']) for x in v if re.fullmatch(r'iPhone \d+( Pro)?',x['name'])]
+          l.sort(); print(l[-1][2]); print(l[-1],file=sys.stderr)")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+      - name: Instalar e abrir
+        env:
+          URL_A_TESTAR: ${{ inputs.url }}
+          NOME: teste
+        run: |
+          appium --log-level warn > appium.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4723/status && break; sleep 2; done
+          node instalar.mjs || { tail -60 appium.log; exit 1; }
+      - name: Guardar as capturas
+        if: always()
+        env:
+          PASTA: ${{ inputs.nome }}
+        run: |
+          [[ "$PASTA" =~ ^[a-z0-9-]+$ ]] || PASTA=teste
+          mkdir -p /tmp/r && cp -R resultados/teste /tmp/r/ 2>/dev/null || true
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git fetch origin resultados && git checkout -f resultados || { git checkout --orphan resultados; git rm -rfq .; }
+          rm -rf "resultados/$PASTA"; mkdir -p "resultados/$PASTA"; cp -R /tmp/r/teste/. "resultados/$PASTA/"
+          git add resultados && git commit -m "Resultados: $PASTA" && git push origin resultados
