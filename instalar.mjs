@@ -64,14 +64,18 @@ try {
   for (let i = 0; i < 5 && !(await (await pred(ecra)).isDisplayed().catch(() => false)); i++) {
     await d.execute('mobile: swipe', { direction: 'up' }); await espera(1200)
   }
-  await toca(ecra); await espera(5000); await foto('adicionar')
+  await toca(ecra); await espera(15000); await foto('adicionar')
   const campo = await d.$('-ios class chain:**/XCUIElementTypeTextField')
   if (await campo.isExisting()) registo.nomeProposto = await campo.getAttribute('value')
-  await toca('type == "XCUIElementTypeButton" AND label == "Add"'); await espera(6000)
+  const adicionar = await pred('type == "XCUIElementTypeButton" AND label == "Add"')
+  await adicionar.waitForEnabled({ timeout: 60000 }); await adicionar.click(); await espera(6000)
 
   await d.execute('mobile: pressButton', { name: 'home' }); await espera(3000)
-  const depois = await icones()
-  registo.iconeNovo = depois.filter(x => !antes.includes(x))
+  registo.iconeNovo = []
+  for (let i = 0; i < 15 && !registo.iconeNovo.length; i++) {
+    registo.iconeNovo = (await icones()).filter(x => x && !antes.includes(x))
+    if (!registo.iconeNovo.length) await espera(3000)
+  }
   await foto('ecra-principal')
   if (!registo.iconeNovo.length) throw new Error('Não apareceu nenhum ícone novo')
 
@@ -80,6 +84,9 @@ try {
   await d.updateSettings({ defaultActiveApplication: 'auto' })
   await foto('app-aberta')
   registo.appAberta = await d.execute('mobile: activeAppInfo').catch(() => null)
+  const botoes = await d.$$('-ios class chain:**/XCUIElementTypeButton')
+  registo.botoes = []
+  for (const b of botoes.slice(0, 30)) registo.botoes.push(await b.getAttribute('label'))
   const textos = await d.$$('-ios class chain:**/XCUIElementTypeStaticText')
   registo.textos = []
   for (const t of textos.slice(0, 40)) registo.textos.push(await t.getAttribute('label'))
