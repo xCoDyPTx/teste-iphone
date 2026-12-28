@@ -62,7 +62,10 @@ try {
     await toca('name IN {"MoreMenuButton","PageMenuButton"} OR (type == "XCUIElementTypeButton" AND label IN {"More","Page Menu"})')
     await espera(1500)
   }
-  await toca(partilhar); await espera(3000); await foto('partilhar')
+  await toca(partilhar)
+  // Nas máquinas lentas a folha de partilha abre vazia durante minutos: espera pelo conteúdo.
+  if (!(await existe('label IN {"Add to Home Screen","Copy","Add to Reading List","Add Bookmark","View More"}', 240000))) registo.passos.push('a folha de partilha não carregou em 4 minutos')
+  await espera(3000); await foto('partilhar')
   const ecra = 'label == "Add to Home Screen"'
   for (let i = 0; i < 5 && !(await (await pred(ecra)).isDisplayed().catch(() => false)); i++) {
     await d.execute('mobile: swipe', { direction: 'up' }); await espera(1200)
