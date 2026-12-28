@@ -1,0 +1,9 @@
+{
+  "url": "https://mybookiq.pt/mybookiq-demo/login",
+  "passos": [
+    "01-safari",
+    "02-partilhar",
+    "03-erro"
+  ],
+  "erro": "element (\"-ios predicate string:label == \"Add to Home Screen\"\") still not existing after 15000ms"
+}
