@@ -1,0 +1,38 @@
+{
+  "url": "https://mybookiq.pt/mybookiq-demo/login",
+  "passos": [
+    "01-safari",
+    "02-partilhar",
+    "03-adicionar",
+    "04-ecra-principal",
+    "05-app-aberta"
+  ],
+  "nomeProposto": "‎mybookiq.pt",
+  "iconeNovo": [
+    "Agenda myBookIQ"
+  ],
+  "appAberta": {
+    "processArguments": {
+      "env": {},
+      "args": []
+    },
+    "name": "",
+    "pid": 34310,
+    "bundleId": "com.apple.webapp"
+  },
+  "botoes": [
+    null,
+    "Forgot password",
+    "Sign In",
+    null
+  ],
+  "textos": [
+    "myBookIQ Demo",
+    "Professional Access",
+    "Powered by mybookiq.pt",
+    "Email",
+    "Password",
+    "Keep session"
+  ],
+  "instalou": true
+}
